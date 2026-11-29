@@ -12,7 +12,7 @@ Gem::Specification.new do |spec|
   spec.description = spec.summary
   spec.license     = "MIT"
   spec.metadata["homepage_uri"] = spec.homepage
-  spec.metadata["source_code_uri"] = "https://github.com/john-techfox/ibrain-core.git"
+  spec.metadata["source_code_uri"] = "https://github.com/riapmg/ibrain-core"
   spec.metadata["rubygems_mfa_required"] = 'true'
 
   spec.files = Dir["{app,config,db,lib}/**/*", "MIT-LICENSE", "Rakefile", "README.md"]
