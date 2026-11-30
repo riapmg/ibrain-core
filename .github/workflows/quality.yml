@@ -66,6 +66,18 @@ jobs:
       - name: Verify gem package exists
         run: test -s ibrain-core-*.gem
 
+      - name: Verify gem metadata and runtime dependency boundary
+        shell: bash
+        run: |
+          set -euo pipefail
+          ruby -rrubygems -e '
+            spec = Gem::Specification.load("ibrain-core.gemspec")
+            abort "missing gem summary" if spec.summary.to_s.strip.empty?
+            abort "missing gem description" if spec.description.to_s.strip.empty?
+            abort "incorrect source_code_uri" unless spec.metadata["source_code_uri"] == "https://github.com/riapmg/ibrain-core"
+            abort "gem-release must not be a runtime dependency" if spec.dependencies.any? { |dependency| dependency.name == "gem-release" && dependency.type == :runtime }
+          '
+
       - name: Verify API-key concern is included in the gem
         shell: bash
         run: |
