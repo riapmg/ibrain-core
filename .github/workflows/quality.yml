@@ -78,6 +78,7 @@ jobs:
             abort "incorrect packaged source_code_uri" unless spec.metadata["source_code_uri"] == "https://github.com/riapmg/ibrain-core"
             abort "gem-release must not be a runtime dependency" if spec.dependencies.any? { |dependency| dependency.name == "gem-release" && dependency.type == :runtime }
           '
+
       - name: Verify API-key concern is included in the gem
         shell: bash
         run: |
@@ -89,3 +90,15 @@ jobs:
           concern="$(find "$temp_dir" -type f -path '*/app/models/concerns/ibrain/user_api_authentication.rb' -print -quit)"
           test -n "$concern"
           test -s "$concern"
+
+      - name: Reject credential material in the built gem
+        shell: bash
+        run: |
+          set -euo pipefail
+          ruby -rrubygems/package -e '
+            package = Dir.glob("ibrain-core-*.gem").fetch(0)
+            spec = Gem::Package.new(package).spec
+            forbidden = %r{\A(?:.*/)?(?:\.env(?:\..*)?|master\.key|credentials\.yml(?:\.enc)?|id_rsa|[^/]*\.(?:pem|p12|pfx|keystore))\z}i
+            leaked = spec.files.grep(forbidden)
+            abort "credential-like files included in gem: #{leaked.join(", ")}" unless leaked.empty?
+          '
